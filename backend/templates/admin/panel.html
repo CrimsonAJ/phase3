@@ -1,109 +1,155 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f5f7fa;
-        }
-        .header {
-            background: white;
-            border-bottom: 1px solid #e1e8ed;
-            padding: 20px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .header h1 {
-            color: #333;
-            font-size: 24px;
-        }
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        .user-badge {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        .logout-btn {
-            color: #667eea;
-            text-decoration: none;
-            padding: 8px 16px;
-            border: 2px solid #667eea;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-        .logout-btn:hover {
-            background: #667eea;
-            color: white;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 40px;
-        }
-        .welcome-card {
-            background: white;
-            border-radius: 12px;
-            padding: 40px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        .welcome-card h2 {
-            color: #333;
-            font-size: 32px;
-            margin-bottom: 16px;
-        }
-        .welcome-card p {
-            color: #666;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        .status {
-            display: inline-block;
-            background: #10b981;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-top: 20px;
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>Admin Panel</h1>
-        <div class="user-info">
-            <span class="user-badge">{{ admin.username }} ({{ admin.role }})</span>
-            <a href="/logout" class="logout-btn">Logout</a>
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard - ProxiBase Admin{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--bg-primary);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .stat-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-icon.primary {
+        background: var(--accent-light);
+    }
+
+    .stat-icon.success {
+        background: var(--success-light);
+    }
+
+    .stat-icon.warning {
+        background: var(--warning-light);
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+    }
+
+    .welcome-card {
+        background: linear-gradient(135deg, var(--accent-primary) 0%, #8b5cf6 100%);
+        border-radius: 1rem;
+        padding: 2.5rem;
+        color: white;
+        box-shadow: var(--shadow-xl);
+        margin-bottom: 2rem;
+    }
+
+    .welcome-card h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-card p {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .action-btn {
+        background: white;
+        color: var(--accent-primary);
+        padding: 1rem 1.5rem;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        font-weight: 600;
+        text-align: center;
+        transition: all 0.2s;
+        box-shadow: var(--shadow-md);
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-card">
+    <h1>Welcome back, {{ admin.username }}! 👋</h1>
+    <p>Manage your proxy sites and configurations from this dashboard.</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon primary">🌐</div>
+            <span class="stat-label">Total Sites</span>
         </div>
+        <div class="stat-value">{{ sites_count }}</div>
     </div>
-    
-    <div class="container">
-        <div class="welcome-card">
-            <h2>Welcome to Admin Panel</h2>
-            <p>You are successfully logged in as a {{ admin.role }}.</p>
-            <p>This is the main admin dashboard where you can manage sites, configurations, and more.</p>
-            <span class="status">System Active</span>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon success">✅</div>
+            <span class="stat-label">Active Sites</span>
         </div>
+        <div class="stat-value">{{ active_sites_count }}</div>
     </div>
-</body>
-</html>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon warning">⚙️</div>
+            <span class="stat-label">Status</span>
+        </div>
+        <div class="stat-value" style="font-size: 1.5rem; color: var(--success);">Online</div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <a href="/admin/sites/create" class="action-btn">➕ Create Site</a>
+    <a href="/admin/sites" class="action-btn">📋 View All Sites</a>
+    <a href="/admin/settings" class="action-btn">⚙️ Global Settings</a>
+</div>
+{% endblock %}
